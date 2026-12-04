@@ -1,7 +1,7 @@
 openapi: 3.0.2
 info:
   title: Jammed Bookings API
-  version: 2.8.0
+  version: 2.8.1
   license:
     name: Jammed Bookings
     url: https://jammed.app
@@ -100,6 +100,8 @@ tags:
 - name: Booking - Anchors
   description: |
     A booking anchor is a point in time that bookings have to touch. When sticky bookings are on, a day with anchors only offers slots that start or finish on one of them, so new bookings sit straight before or after the existing ones. A day with no anchors stays fully open.
+
+    Sticky bookings count days from 3am to 3am in the studio's timezone, so by default an anchor between midnight and 3am steers the day before. The day an anchor steers is its `business_date`. When you create an anchor you can send `date` to choose that day yourself, for example to make a session from midnight to 2am steer its own day. Whichever day an anchor steers, a slot that starts or finishes on it is always offered, and no slot is offered across it.
 
     An anchor belongs to either a room or a staff member, never both, and its `kind` says which. A studio uses one kind at a time: room anchors when sticky bookings follow rooms, staff anchors when they follow staff. Anchors of the other kind can still be created, listed and deleted here, but they are stored and ignored until the studio switches.
 
@@ -3065,7 +3067,9 @@ paths:
 
         Send either `room_id` or `staff_id`, not both. Either is accepted whichever kind the studio currently uses, but an anchor of the other kind has no effect until the studio switches, and is left out of the default list.
 
-        The anchor's `date` is worked out from `anchor_at`, and its `source` is always `api`. Times without a UTC offset are read in the studio's timezone.
+        The anchor's `date` in the response is the calendar day of `anchor_at`, and its `source` is always `api`. Times without a UTC offset are read in the studio's timezone.
+
+        Send `date` to say which day the anchor steers. It is kept when it is the calendar day of `anchor_at` or the day before; any other day is ignored and the anchor steers its 3am to 3am day, as when `date` is left out. The response's `business_date` shows the day that was used.
 
         Requires the `bookings.write` scope when using OAuth tokens.
       operationId: createBookingAnchor
@@ -3091,6 +3095,11 @@ paths:
                       type: string
                       format: date-time
                       example: "2026-11-02T10:00:00"
+                    date:
+                      type: string
+                      format: date
+                      description: The day the anchor steers (YYYY-MM-DD), either the calendar day of `anchor_at` or the day before. Leave it out, or send another day, and the anchor steers the 3am to 3am day `anchor_at` falls in.
+                      example: "2026-11-02"
                   required:
                   - anchor_at
             examples:
@@ -3100,6 +3109,13 @@ paths:
                   booking_anchor:
                     room_id: 12
                     anchor_at: "2026-11-02T10:00:00"
+              after_midnight:
+                summary: Anchor after midnight that steers its own day
+                value:
+                  booking_anchor:
+                    room_id: 12
+                    anchor_at: "2026-11-03T02:00:00"
+                    date: "2026-11-03"
               staff:
                 summary: Staff anchor
                 value:
@@ -5570,6 +5586,10 @@ components:
           type: string
           format: date
           description: The calendar day the anchor falls on, in the studio's timezone
+        business_date:
+          type: string
+          format: date
+          description: The day the anchor steers. The `date` sent when it was created through the API, otherwise the 3am to 3am day it falls in, so an anchor between midnight and 3am steers the day before its `date`.
         anchor_at:
           type: integer
           description: Unix timestamp
