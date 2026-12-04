@@ -1,6 +1,6 @@
 # Jammed API changelog
 
-## `2.9.0`: 3 December 2026
+## `2.8.1`: 3 December 2026
 
 **Choose the day a booking anchor steers**
 
