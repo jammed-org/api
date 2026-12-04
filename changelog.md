@@ -1,5 +1,14 @@
 # Jammed API changelog
 
+## `2.9.0`: 3 December 2026
+
+**Choose the day a booking anchor steers**
+
+- Sticky bookings count days from 3am to 3am, so an anchor between midnight and 3am used to steer the evening before and leave its own day open. `POST /booking_anchors` now takes an optional `date` to say which day the anchor steers. It is kept when it is the calendar day of `anchor_at` or the day before; any other day is ignored and the 3am rule applies, as before.
+- Booking anchors now include `business_date`, the day the anchor steers. `date` is still the calendar day the anchor falls on.
+- A slot that starts or finishes on an anchor is now always offered, whichever day the anchor steers, and a staff member is never offered across one of their anchors.
+- No breaking changes: `date` was already accepted and ignored, and `business_date` is a new field.
+
 ## `2.8.0`: 27 November 2026
 
 **Memberships**
