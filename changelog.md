@@ -1,5 +1,19 @@
 # Jammed API changelog
 
+## `2.9.0`: 9 December 2026
+
+**Room locations and the customer's IP address**
+
+See which site each room is at, with its full address and coordinates, and where an online booking was made from.
+
+- `GET /locations.json` lists the studio's locations, ordered by title and paginated with the usual `jammed-*` headers. `GET /locations/{id}.json` shows one. Each has its `title`, the full `address`, the `locality`, `town` and `country`, the `lat` and `lon`, the `google_place_id`, the studio's `how_to_find_us` and `where_to_park` notes, and `rooms_count`. Locations are read-only.
+- The studio's main address is not a location. A room there has a `null` `location_id`.
+- Rooms (`GET /rooms.json` and `GET /rooms/{id}.json`) now include `location_id`, and `location`, the full location object, when the room is at one. Both are `null` for rooms at the main address.
+- The `room` on bookings and booking webhooks now includes `location_id`.
+- A booking's `source_data` now carries `ip`, the IP address the customer booked from, on bookings customers make online or in the Jammed app from today. Older bookings, and bookings made by staff or through the API, don't have it.
+- `GET /locations.json` and `GET /locations/{id}.json` need `staff.read` on OAuth tokens. API-key auth is unaffected.
+- No breaking changes: every field and endpoint is new.
+
 ## `2.8.1`: 3 December 2026
 
 **Choose the day a booking anchor steers**
