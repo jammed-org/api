@@ -4665,15 +4665,17 @@ components:
           description: "The country, found from the address"
           example: United Kingdom
         lat:
-          type: number
+          type: string
+          format: decimal
           nullable: true
-          description: "Latitude, found from the address"
-          example: 53.9576
+          description: "Latitude as a decimal string with up to six decimal places, found from the address"
+          example: "53.9576"
         lon:
-          type: number
+          type: string
+          format: decimal
           nullable: true
-          description: "Longitude, found from the address"
-          example: -1.0879
+          description: "Longitude as a decimal string with up to six decimal places, found from the address"
+          example: "-1.0879"
         google_place_id:
           type: string
           nullable: true
