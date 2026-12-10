@@ -1,7 +1,7 @@
 openapi: 3.0.2
 info:
   title: Jammed Bookings API
-  version: 2.8.1
+  version: 2.9.0
   license:
     name: Jammed Bookings
     url: https://jammed.app
@@ -51,6 +51,7 @@ x-tagGroups:
   - Customer
   - Membership
   - Room
+  - Location
   - Staff
   - Extra
   - Notification
@@ -78,6 +79,7 @@ x-tagGroups:
   - membership_tier_model
   - group_model
   - room_model
+  - location_model
   - staff_model
   - coupon_model
   - promocode_model
@@ -121,6 +123,11 @@ tags:
     These endpoints return a `422` error unless the studio has memberships turned on. OAuth tokens need `customers.read` to read and `customers.write` to make changes.
 - name: Room
   description: Polling API for rooms
+- name: Location
+  description: |
+    The studio's other sites. A studio has a main address (its own, set in website settings) and can add locations for rooms that are somewhere else, such as a second building across town.
+
+    A room with a `location_id` is at that location; a room whose `location_id` is `null` is at the studio's main address. Locations are read-only here: add and edit them in the admin. OAuth tokens need `staff.read`.
 - name: Staff
   description: |
     The studio's staff accounts, so you can match Jammed staff to people in your own systems. A booking's `staff_ids` and `taken_by_id` are IDs from this list.
@@ -180,6 +187,10 @@ tags:
   x-displayName: Room Model
   description: |
     <SchemaDefinition schemaRef="#/components/schemas/room" />
+- name: location_model
+  x-displayName: Location Model
+  description: |
+    <SchemaDefinition schemaRef="#/components/schemas/location" />
 - name: staff_model
   x-displayName: Staff Model
   description: |
@@ -1440,6 +1451,62 @@ paths:
         schema:
           type: string
         example: "Bearer <api_key>"
+
+  /locations.json:
+    get:
+      tags:
+      - Location
+      summary: List locations
+      description: |
+        Returns the studio's locations, ordered by title, paginated with the usual `jammed-*` headers. The studio's main
+        address is not a location and is not listed: rooms there have a `null` `location_id`.
+      operationId: listLocations
+      parameters:
+      - $ref: '#/components/parameters/authHeader'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/perPage'
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/location'
+        "401":
+          description: Unauthorized - Invalid API key
+        "403":
+          description: OAuth token without the `staff.read` scope
+
+  /locations/{id}.json:
+    get:
+      tags:
+      - Location
+      summary: Show location
+      description: One location, with its full address, coordinates and Google place ID.
+      operationId: showLocation
+      parameters:
+      - $ref: '#/components/parameters/authHeader'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 3
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/location'
+        "401":
+          description: Unauthorized - Invalid API key
+        "403":
+          description: OAuth token without the `staff.read` scope
+        "404":
+          description: No location with that ID
 
   /staff.json:
     get:
@@ -4108,9 +4175,16 @@ components:
           type: string
           title: Code
           description: "The code of the room - used internally by Jammed"
+        location_id:
+          type: integer
+          nullable: true
+          title: Location ID
+          description: "The [location](#tag/Location) the room is at, or `null` when it is at the studio's main address"
+          example: 3
       required:
       - name
       - code
+      - location_id
       additionalProperties: false
     short_extra:
       type: object
@@ -4262,6 +4336,13 @@ components:
               type: string
               title: Referrer
               description: "The referrer - the URL of the booking page"
+            ip:
+              type: string
+              title: IP address
+              description: "The IP address the customer made the booking from (IPv4 or IPv6). Only on bookings customers made
+                themselves online or in the Jammed app from 9 December 2026; never on bookings made by staff or through
+                this API"
+              example: 203.0.113.7
             utm_source:
               type: string
               description: "The `utm_source` of the visit the booking came from"
@@ -4541,6 +4622,85 @@ components:
           type: object
           title: Data
           description: "The hidden data of the room - can be set and used by back-end systems"
+        location_id:
+          type: integer
+          nullable: true
+          title: Location ID
+          description: "The [location](#tag/Location) the room is at, or `null` when it is at the studio's main address"
+          example: 3
+        location:
+          nullable: true
+          description: "The full location the room is at, or `null` when it is at the studio's main address"
+          allOf:
+          - $ref: '#/components/schemas/location'
+
+    location:
+      type: object
+      title: Location
+      properties:
+        id:
+          type: integer
+          example: 3
+        title:
+          type: string
+          description: "The name the studio gave the location"
+          example: Micklegate
+        address:
+          type: string
+          description: "The full address, as the studio entered it"
+          example: 13 Micklegate, York YO1 6JH
+        locality:
+          type: string
+          nullable: true
+          description: "The neighbourhood or district, found from the address"
+          example: Bishophill
+        town:
+          type: string
+          nullable: true
+          description: "The town or city, found from the address"
+          example: York
+        country:
+          type: string
+          nullable: true
+          description: "The country, found from the address"
+          example: United Kingdom
+        lat:
+          type: string
+          format: decimal
+          nullable: true
+          description: "Latitude as a decimal string with up to six decimal places, found from the address"
+          example: "53.9576"
+        lon:
+          type: string
+          format: decimal
+          nullable: true
+          description: "Longitude as a decimal string with up to six decimal places, found from the address"
+          example: "-1.0879"
+        google_place_id:
+          type: string
+          nullable: true
+          description: "The Google Maps place ID of the address, for use with Google's Places and Maps APIs"
+          example: ChIJ2T6kAqkxeUgRSwxqR3oGVRo
+        how_to_find_us:
+          type: string
+          nullable: true
+          description: "Directions the studio gives customers for finding the location"
+        where_to_park:
+          type: string
+          nullable: true
+          description: "Parking notes the studio gives customers"
+        rooms_count:
+          type: integer
+          description: "How many rooms are at the location"
+          example: 2
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      description: |
+        `locality`, `town`, `country`, `lat`, `lon` and `google_place_id` are looked up from the address shortly after it is saved, so they can be `null` for a moment after a change, or for good when Google can't place the address.
 
     customer:
       type: object
