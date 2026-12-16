@@ -1,7 +1,7 @@
 openapi: 3.0.2
 info:
   title: Jammed Bookings API
-  version: 2.9.0
+  version: 2.10.0
   license:
     name: Jammed Bookings
     url: https://jammed.app
@@ -125,9 +125,9 @@ tags:
   description: Polling API for rooms
 - name: Location
   description: |
-    The studio's other sites. A studio has a main address (its own, set in website settings) and can add locations for rooms that are somewhere else, such as a second building across town.
+    The studio's sites. Every studio has a main location, its own address from website settings, and can add locations for rooms that are somewhere else, such as a second building across town.
 
-    A room with a `location_id` is at that location; a room whose `location_id` is `null` is at the studio's main address. Locations are read-only here: add and edit them in the admin. OAuth tokens need `staff.read`.
+    A room with a `location_id` is at that location; a room whose `location_id` is `null` is at the main location. The main location is listed first by `GET /locations.json`, with `main: true` and a `null` `id`, so it can't be fetched on its own. Locations are read-only here: add and edit them in the admin. OAuth tokens need `staff.read`.
 - name: Staff
   description: |
     The studio's staff accounts, so you can match Jammed staff to people in your own systems. A booking's `staff_ids` and `taken_by_id` are IDs from this list.
@@ -1458,8 +1458,10 @@ paths:
       - Location
       summary: List locations
       description: |
-        Returns the studio's locations, ordered by title, paginated with the usual `jammed-*` headers. The studio's main
-        address is not a location and is not listed: rooms there have a `null` `location_id`.
+        Returns the studio's locations, paginated with the usual `jammed-*` headers. The main location, built from the
+        studio's own address, comes first, with `main: true` and a `null` `id` (rooms there have a `null` `location_id`).
+        The studio's other locations follow, ordered by title. The main location is always listed, even when every room
+        is at another location, and counts towards the page size and totals.
       operationId: listLocations
       parameters:
       - $ref: '#/components/parameters/authHeader'
@@ -1484,7 +1486,7 @@ paths:
       tags:
       - Location
       summary: Show location
-      description: One location, with its full address, coordinates and Google place ID.
+      description: One location, with its full address, coordinates and Google place ID. The main location has no ID, so it is only in the list.
       operationId: showLocation
       parameters:
       - $ref: '#/components/parameters/authHeader'
@@ -4640,10 +4642,16 @@ components:
       properties:
         id:
           type: integer
+          nullable: true
+          description: "The location's ID, or `null` for the main location"
           example: 3
+        main:
+          type: boolean
+          description: "`true` for the main location, the studio's own address, and `false` for the others"
+          example: false
         title:
           type: string
-          description: "The name the studio gave the location"
+          description: "The name the studio gave the location. For the main location, the main location name from website settings, or else the studio's locality, town or name"
           example: Micklegate
         address:
           type: string
@@ -4696,9 +4704,11 @@ components:
         created_at:
           type: string
           format: date-time
+          description: "For the main location, when the studio's website settings were created"
         updated_at:
           type: string
           format: date-time
+          description: "For the main location, when the studio's website settings last changed"
       description: |
         `locality`, `town`, `country`, `lat`, `lon` and `google_place_id` are looked up from the address shortly after it is saved, so they can be `null` for a moment after a change, or for good when Google can't place the address.
 

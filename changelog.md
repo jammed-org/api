@@ -1,5 +1,14 @@
 # Jammed API changelog
 
+## `2.10.0`: 16 December 2026
+
+**The main location in the locations list**
+
+- `GET /locations.json` now lists the studio's main location first, built from its own address in website settings, followed by its other locations by title. The main location has a `null` `id`, since it isn't a saved location, and `rooms_count` counts the rooms with a `null` `location_id`.
+- Locations now include `main`: `true` for the main location, `false` for the others, including the `location` on rooms.
+- The main location counts towards the page size and the `jammed-*` totals.
+- If you read locations' `id` as always set, allow for `null`. `GET /locations/{id}.json` is unchanged and only finds saved locations.
+
 ## `2.9.0`: 9 December 2026
 
 **Room locations and the customer's IP address**
