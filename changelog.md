@@ -13,7 +13,6 @@ More of the day at the front desk, for your own integrations.
 - `POST /bookings/{code}/resend_door_code` emails the customer their door code again.
 - `usage.shop` in `GET /studio.json` says whether the shop is switched on.
 - `GET /bookings/{code}/studio_notes.json` now includes the customer's `additional_notes` and `number_expected`.
-- Notifications now include the `booking_code` or `enquiry_code` they are about.
 - Bookings can be created with `extras`, each with an `id` and `quantity`. `extra_ids` still works.
 
 **Fixed**
@@ -25,6 +24,7 @@ More of the day at the front desk, for your own integrations.
 
 **Check these if you use them**
 
+- The notification endpoints (`/notifications` and `GET /bookings/{code}/notifications`) are no longer documented. They show alerts to studio staff in the admin and the staff app. Existing calls keep working.
 - `GET /groups.json` no longer lists deleted groups.
 - `GET /recent_transactions` and `GET /money_ledger` now need the new `finance.read` scope on OAuth tokens instead of `payments.read`. `GET /dashboard` needs `bookings.read`, and `GET /studio.json` needs `staff.read`. API-key auth is unaffected.
 

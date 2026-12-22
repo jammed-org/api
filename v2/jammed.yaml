@@ -57,7 +57,6 @@ x-tagGroups:
   - Location
   - Staff
   - Extra
-  - Notification
   - Blocked Time
   - Reporting
   - Group
@@ -148,7 +147,6 @@ tags:
 
     Jammed support accounts are never listed. OAuth tokens need `staff.read`.
 - name: Extra
-- name: Notification
 - name: Blocked Time
 - name: Reporting
 - name: Group
@@ -2463,27 +2461,6 @@ paths:
                 $ref: '#/components/schemas/booking'
 
       x-epos: true
-  /bookings/{code}/notifications:
-    get:
-      tags:
-      - Booking - Core
-      summary: Booking notifications
-      description: View notification history for a booking.
-      operationId: bookingNotifications
-      parameters:
-      - $ref: '#/components/parameters/authHeader'
-      - $ref: '#/components/parameters/bookingCode'
-      responses:
-        "200":
-          description: Notifications list
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: object
-
-      x-epos: true
   /bookings/{code}/history.json:
     get:
       tags:
@@ -3166,86 +3143,6 @@ paths:
                 $ref: '#/components/schemas/room'
 
   # --- Terminals ---
-  /notifications:
-    get:
-      tags:
-      - Notification
-      summary: List notifications
-      description: Recent notifications from the last 7 days.
-      operationId: listNotifications
-      parameters:
-      - $ref: '#/components/parameters/authHeader'
-      responses:
-        "200":
-          description: Notifications
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/notification'
-
-      x-epos: true
-  /notifications/{id}/read:
-    post:
-      tags:
-      - Notification
-      summary: Mark as read
-      operationId: markNotificationRead
-      parameters:
-      - $ref: '#/components/parameters/authHeader'
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Marked as read
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/status_response'
-
-      x-epos: true
-  /notifications/{id}/archive:
-    post:
-      tags:
-      - Notification
-      summary: Archive notification
-      operationId: archiveNotification
-      parameters:
-      - $ref: '#/components/parameters/authHeader'
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          description: Archived
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/status_response'
-
-      x-epos: true
-  /notifications/clear:
-    post:
-      tags:
-      - Notification
-      summary: Clear all notifications
-      operationId: clearNotifications
-      parameters:
-      - $ref: '#/components/parameters/authHeader'
-      responses:
-        "200":
-          description: All notifications cleared
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/status_response'
-
   # --- Blocked Times ---
       x-epos: true
   /blocked_times:
@@ -6659,39 +6556,6 @@ components:
           description: Type of manual transaction (for credit notes)
           nullable: true
 
-    notification:
-      type: object
-      title: Notification
-      properties:
-        booking_code:
-          type: string
-          nullable: true
-          description: The booking this is about, if any
-        enquiry_code:
-          type: string
-          nullable: true
-          description: The enquiry this is about, if any
-        id:
-          type: integer
-        title:
-          type: string
-        body:
-          type: string
-        severity:
-          type: string
-          enum: [normal, high]
-        label:
-          type: string
-        read:
-          type: boolean
-        created_at:
-          type: integer
-          description: Unix timestamp
-        read_at:
-          type: integer
-          description: Unix timestamp (null if unread)
-
-          nullable: true
     blocked_time:
       type: object
       title: Blocked Time
