@@ -2,19 +2,17 @@
 
 ## `2.11.0`: 22 December 2026
 
-**Regular bookings, enquiries, groups and in-person payments**
+**Regular bookings, enquiries and groups**
 
-Everything the Jammed staff app needs for a day at the front desk, for your own integrations too.
+More of the day at the front desk, for your own integrations.
 
 - **Groups** can be created, edited and deleted, and customers added or removed: `POST /groups.json`, `GET`, `PATCH` and `DELETE /groups/{id}.json`, `POST /groups/{id}/customers` and `DELETE /groups/{id}/customers/{customer_id}`. `GET /groups.json` takes `q` to search by name. Groups now include `notes`, and the `id` of each customer.
 - **Regular bookings** can be listed, created and archived with `/regular_bookings`. Creating one makes its bookings for the next month straight away and lists any dates that clash.
 - **Enquiries** can be listed, approved, rejected and turned into a booking with `/enquiries`.
 - **Booking changes** that need the studio's approval: `GET /bookings/{code}/change`, then `POST` to its `/approve` or `/decline`.
 - `POST /bookings/{code}/resend_door_code` emails the customer their door code again.
-- **In-person payments** are now documented: `POST /sales`, `GET /shop_items` and `POST /terminal/connection_token`, which now also returns the `location_id` that Tap to Pay needs. `usage.shop` in `GET /studio.json` says whether the shop is switched on.
-- `PUT` and `DELETE /push_token` turn alerts on and off for a device signed in to the staff app.
+- `usage.shop` in `GET /studio.json` says whether the shop is switched on.
 - `GET /bookings/{code}/studio_notes.json` now includes the customer's `additional_notes` and `number_expected`.
-- Notifications now include the `booking_code` or `enquiry_code` they are about.
 - Bookings can be created with `extras`, each with an `id` and `quantity`. `extra_ids` still works.
 
 **Fixed**
@@ -26,6 +24,7 @@ Everything the Jammed staff app needs for a day at the front desk, for your own 
 
 **Check these if you use them**
 
+- The notification endpoints (`/notifications` and `GET /bookings/{code}/notifications`) are no longer documented. They show alerts to studio staff in the admin and the staff app. Existing calls keep working.
 - `GET /groups.json` no longer lists deleted groups.
 - `GET /recent_transactions` and `GET /money_ledger` now need the new `finance.read` scope on OAuth tokens instead of `payments.read`. `GET /dashboard` needs `bookings.read`, and `GET /studio.json` needs `staff.read`. API-key auth is unaffected.
 
